@@ -1,5 +1,6 @@
 import { useState, useRef } from "react"
 import { Button } from "./ui/button"
+import confetti from "canvas-confetti"
 
 const segments = [
   "Dragão Branco",
@@ -43,6 +44,11 @@ export default function Roulette() {
     setTimeout(() => {
       setSpinning(false)
       setSelected(segments[selectedIndex]!)
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.8 },
+      })
     }, 5000)
   }
 
