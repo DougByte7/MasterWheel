@@ -4,8 +4,12 @@ import { useState, useCallback } from "react"
 export default function Copier({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
 
-  const copy = useCallback(() => {
-    navigator.clipboard.writeText(text)
+  const copy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch (error) {
+      alert(error.message)
+    }
     setCopied(true)
     setTimeout(() => setCopied(false), 1000)
   }, [text])

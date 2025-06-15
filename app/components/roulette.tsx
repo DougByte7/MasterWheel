@@ -6,6 +6,7 @@ import { sets } from "dump/sets"
 import { Dialog, DialogContent, DialogFooter } from "./ui/dialog"
 import Copier from "./ui/copier"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip"
+import { DialogTitle } from "@radix-ui/react-dialog"
 
 const forbiddenChars = /[<>:"/\\|?*]/g
 
@@ -17,7 +18,7 @@ const segments = sets
     img:
       "/packs/" +
       set.name.replaceAll(" ", "_").replaceAll(forbiddenChars, "") +
-      ".png",
+      ".webp",
     alt: set.icon.name,
   }))
 
@@ -128,14 +129,13 @@ export default function Roulette() {
   return (
     <div className="flex flex-col items-center gap-4 p-4 text-white">
       <div className="p-4 rounded-full border-4 border-[#6151f3] shadow-[0px_0px_70px_35px_#192685,_inset_0px_0px_20px_13px_#192685]">
-        <div className="relative size-128">
+        <div className="relative size-128 max-w-[calc(100vw-5rem)] max-h-[calc(100vw-5rem)]">
           {/* Ponteiro */}
           <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-0">
             <div className="inline-block h-0 w-0 border-l-[5px] border-r-[5px] border-t-[16px] border-solid border-b-transparent border-l-transparent border-r-transparent border-t-[#9bfcff]" />
           </div>
 
           {/* Roleta */}
-
           <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-[#9bfcff] shadow-[]">
             <svg
               ref={wheelRef}
@@ -237,9 +237,9 @@ export default function Roulette() {
             </Tooltip>
           )}
           <DialogFooter>
-            <span className="text-2xl !font-semibold flex items-center gap-3 whitespace-nowrap">
+            <DialogTitle className="text-2xl font-sans !font-semibold flex items-center gap-3">
               {selected?.label} <Copier text={selected?.label ?? ""} />
-            </span>
+            </DialogTitle>
           </DialogFooter>
         </DialogContent>
       </Dialog>
