@@ -1,34 +1,110 @@
 import { useState, useRef } from "react"
 import { Button } from "./ui/button"
 import confetti from "canvas-confetti"
+import clsx from "clsx"
+import { sets } from "dump/sets"
+import { Dialog, DialogContent, DialogFooter } from "./ui/dialog"
+import Copier from "./ui/copier"
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip"
 
-const segments = [
-  "Dragão Branco",
-  "Mago Negro",
-  "Exodia",
-  "Kuriboh",
-  "Slifer",
-  "Obelisco",
-  "Ra",
-  "Cavaleiro da Rainha",
-  "Guardião Celta",
-  "Caveira",
-  "Deusa do Submundo do Mundo Fechado",
-]
+const forbiddenChars = /[<>:"/\\|?*]/g
+
+const segments = sets
+  .filter((set) => set.type === "Secret Pack")
+  .map<PrizeImg>((set) => ({
+    label: set.name,
+    img:
+      "/packs/" +
+      set.name.replaceAll(" ", "_").replaceAll(forbiddenChars, "") +
+      ".png",
+    alt: set.icon.name,
+  }))
+
+console.log(segments.length)
 
 const colors = ["fill-[#131857]", "fill-[#1a2685]"]
 
+async function shapeFromImage(imageData: {
+  src: string
+  x?: number
+  y?: number
+  width?: number
+  height?: number
+  scalar?: number
+}) {
+  const { src, scalar = 1 } = imageData
+  const scale = 1 / scalar
+
+  const img = new Image()
+  img.src = src
+
+  await new Promise((res) => img.addEventListener("load", res))
+
+  const size = 10 * scalar
+
+  const sx = imageData.x ?? 0
+  const sy = imageData.y ?? 0
+  const sWidth = imageData.width ?? img.naturalWidth
+  const sHeight = imageData.height ?? img.naturalHeight
+
+  const x = 0
+  const y = 0
+  const width = size
+  const height = (size * sHeight) / sWidth
+
+  const canvas = new OffscreenCanvas(width, height)
+  const ctx = canvas.getContext("2d")!
+  ctx.drawImage(img, sx, sy, sWidth, sHeight, x, y, width, height)
+
+  return {
+    type: "bitmap",
+    bitmap: canvas.transferToImageBitmap(),
+    // copied from `shapeFromText`
+    matrix: [scale, 0, 0, scale, (-width * scale) / 2, (-height * scale) / 2],
+  }
+}
+
+const launchCustomConfetti = async () => {
+  const shape: any = await shapeFromImage({
+    src: "/card.png",
+  })
+
+  confetti({
+    particleCount: 150,
+    spread: 100,
+    origin: { y: 0.5 },
+    shapes: [shape],
+    scalar: 2.5,
+  })
+}
+
+const SPIN_DURATION = 4000
+
+type PrizeLabel = {
+  label: string
+}
+
+type PrizeImg = {
+  label: string
+  img: string
+  alt: string
+}
+
+type Prize = PrizeLabel | PrizeImg
+
 export default function Roulette() {
   const [spinning, setSpinning] = useState(false)
-  const [selected, setSelected] = useState("")
+  const [selected, setSelected] = useState<Prize | null>(null)
   const wheelRef = useRef<SVGSVGElement>(null)
   const rotationRef = useRef(0)
   const segmentAngle = 360 / segments.length
 
   const spin = () => {
     if (spinning || !wheelRef.current) return
-
+    const spinFx = new Audio("/audio/spin.mp3")
+    const confettiFx = new Audio("/audio/shuffle.mp3")
     setSpinning(true)
+    spinFx.play()
 
     const selectedIndex = Math.floor(Math.random() * segments.length)
     const selectedAngle = selectedIndex * segmentAngle
@@ -37,28 +113,24 @@ export default function Roulette() {
 
     rotationRef.current += 360 - (rotationRef.current % 360) + newRotation
 
-    wheelRef.current.style.transition =
-      "transform 5s cubic-bezier(0.33, 1, 0.68, 1)"
+    wheelRef.current.style.transition = `transform ${SPIN_DURATION}ms cubic-bezier(0.33, 1, 0.68, 1)`
     wheelRef.current.style.transform = `rotate(${rotationRef.current}deg)`
 
     setTimeout(() => {
+      confettiFx.play()
       setSpinning(false)
       setSelected(segments[selectedIndex]!)
-      confetti({
-        particleCount: 150,
-        spread: 100,
-        origin: { y: 0.8 },
-      })
-    }, 5000)
+      launchCustomConfetti()
+    }, SPIN_DURATION)
   }
 
   return (
     <div className="flex flex-col items-center gap-4 p-4 text-white">
       <div className="p-4 rounded-full border-4 border-[#6151f3] shadow-[0px_0px_70px_35px_#192685,_inset_0px_0px_20px_13px_#192685]">
-        <div className="relative h-96 w-96">
+        <div className="relative size-128">
           {/* Ponteiro */}
-          <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1">
-            <div className="inline-block h-0 w-0 border-l-[5px] border-r-[5px] border-t-[13px] border-solid border-b-transparent border-l-transparent border-r-transparent border-t-[#65d1cc]" />
+          <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-0">
+            <div className="inline-block h-0 w-0 border-l-[5px] border-r-[5px] border-t-[16px] border-solid border-b-transparent border-l-transparent border-r-transparent border-t-[#9bfcff]" />
           </div>
 
           {/* Roleta */}
@@ -69,7 +141,7 @@ export default function Roulette() {
               className="w-full, h-full"
               viewBox="0 0 200 200"
             >
-              {segments.map((label, i) => {
+              {segments.map(({ label, img }, i) => {
                 const segmentCenterAngle = segmentAngle / 2
                 const startAngle = 270 - segmentCenterAngle + i * segmentAngle
                 const endAngle = startAngle + segmentAngle
@@ -105,7 +177,15 @@ export default function Roulette() {
                       y={textY}
                       textAnchor="middle"
                       alignmentBaseline="middle"
-                      fontSize={label.length > 14 ? "6" : "8"}
+                      fontSize={
+                        segments.length > 50
+                          ? 2
+                          : segments.length > 25
+                          ? 4
+                          : label.length > 14
+                          ? 6
+                          : 8
+                      }
                       transform={`rotate(${textAngle}, ${textX}, ${textY})`}
                       fill="aliceblue"
                     >
@@ -115,24 +195,50 @@ export default function Roulette() {
                   </g>
                 )
               })}
-              <circle
-                className="fill-background stroke-[#6151f3]"
-                cx="100"
-                cy="100"
-                r="25"
-              />
             </svg>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 size-[25%] bg-background rounded-full">
+              <Button
+                className={clsx(
+                  "rounded-full size-full border-2 border-[#6151f3] bg-background shadow-[inset_0px_0px_15px_7px_#192685] text-2xl",
+                  "hover:bg-background hover:scale-110"
+                )}
+                onClick={spin}
+                disabled={spinning}
+              >
+                <span className="text-fancy">SPIN</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
-      <Button onClick={spin} disabled={spinning}>
-        Girar
-      </Button>
-
-      {selected && (
-        <p className="mt-2 text-lg font-semibold">Resultado: {selected}</p>
-      )}
+      <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
+        <DialogContent className="sm:max-w-fit" showCloseButton={false}>
+          {selected && "img" in selected && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="max-h-[70vh]">
+                  <img
+                    className="w-auto h-full mx-auto"
+                    src={selected.img}
+                    alt={selected.alt}
+                    width={512}
+                    height={1024}
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                <p>{selected.alt}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+          <DialogFooter>
+            <span className="text-2xl !font-semibold flex items-center gap-3 whitespace-nowrap">
+              {selected?.label} <Copier text={selected?.label ?? ""} />
+            </span>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
