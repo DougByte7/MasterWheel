@@ -5,4 +5,4 @@
 /.react-router/
 /build/
 
-/dump/**/*.png
+/dump/packs/
