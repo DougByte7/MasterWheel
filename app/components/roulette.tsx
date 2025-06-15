@@ -11,6 +11,7 @@ const forbiddenChars = /[<>:"/\\|?*]/g
 
 const segments = sets
   .filter((set) => set.type === "Secret Pack")
+  .slice(0, 10)
   .map<PrizeImg>((set) => ({
     label: set.name,
     img:
@@ -199,13 +200,16 @@ export default function Roulette() {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 size-[25%] bg-background rounded-full">
               <Button
                 className={clsx(
-                  "rounded-full size-full border-2 border-[#6151f3] bg-background shadow-[inset_0px_0px_15px_7px_#192685] text-2xl",
+                  "relative bg-transparent rounded-full size-full text-2xl",
                   "hover:bg-background hover:scale-110"
                 )}
                 onClick={spin}
                 disabled={spinning}
               >
-                <span className="text-fancy">SPIN</span>
+                <span className="absolute inset-0 z-[-1] rounded-full bg-gradient-to-br from-[#9bfcff] to-[#2642b9]" />
+                <div className="shadow-[inset_0px_0px_15px_7px_#192685] bg-card rounded-full m-0.5 p-11">
+                  <span className="text-fancy">SPIN</span>
+                </div>
               </Button>
             </div>
           </div>
