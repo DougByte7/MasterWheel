@@ -1,5 +1,8 @@
+import { Navbar } from "~/components/navbar"
 import type { Route } from "./+types/home"
-import { Welcome } from "../welcome/welcome"
+
+import Roulette from "~/components/roulette"
+import { RouletteSettings } from "~/components/home/roullete-settings"
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -13,5 +16,16 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  return <Welcome />
+  return (
+    <main className="grid items-center justify-items-center pt-2 pb-4 gap-4">
+      <Navbar />
+      <h1 className="z-10 my-4 text-8xl text-fancy text-center">
+        Master Wheel
+      </h1>
+      <div className="relative">
+        <RouletteSettings />
+        <Roulette />
+      </div>
+    </main>
+  )
 }
