@@ -197,21 +197,14 @@ export default function Roulette() {
                 )
               })}
             </svg>
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 size-[25%] bg-background rounded-full">
-              <Button
-                className={clsx(
-                  "relative bg-transparent rounded-full size-full text-2xl",
-                  "hover:bg-background hover:scale-110"
-                )}
-                onClick={spin}
-                disabled={spinning}
-              >
-                <span className="absolute inset-0 z-[-1] rounded-full bg-gradient-to-br from-[#9bfcff] to-[#2642b9]" />
-                <div className="shadow-[inset_0px_0px_15px_7px_#192685] bg-card rounded-full m-0.5 p-11">
-                  <span className="text-fancy">SPIN</span>
-                </div>
-              </Button>
-            </div>
+
+            <Button
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+              disabled={spinning}
+              onClick={spin}
+            >
+              <div className="p-11 text-fancy text-3xl">SPIN</div>
+            </Button>
           </div>
         </div>
       </div>
