@@ -4,6 +4,7 @@ import { pipeline } from "node:stream"
 import { promisify } from "node:util"
 import fs from "node:fs"
 import { sets } from "./sets"
+import { fmtFileName } from "~/lib/utils"
 
 const errors = [
   "Magician_of_Pendulum",
@@ -66,19 +67,15 @@ async function fetchAndSavePackImg(pack: string) {
   )
 }
 
-const forbiddenChars = /[<>:"/\\|?*]/g
-const normalizeSetName = (name: string) =>
-  name.replaceAll(" ", "_").replaceAll(forbiddenChars, "")
-
 sets
   .filter((set) => {
     const fileExists = fs.existsSync(
-      path.join(packsDir, `${normalizeSetName(set.name)}.png`)
+      path.join(packsDir, `${fmtFileName(set.name)}.png`)
     )
 
-    return !errors.includes(normalizeSetName(set.name)) && !fileExists
+    return !errors.includes(fmtFileName(set.name)) && !fileExists
   })
 
   .forEach((set, i) =>
-    setTimeout(() => fetchAndSavePackImg(normalizeSetName(set.name)), i * 500)
+    setTimeout(() => fetchAndSavePackImg(fmtFileName(set.name)), i * 500)
   )
