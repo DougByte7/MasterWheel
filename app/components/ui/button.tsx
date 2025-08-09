@@ -14,7 +14,8 @@ const buttonVariants = cva(
         destructive:
           "before:from-red-200 before:to-destructive text-primary-foreground rounded-full before:rounded-full after:rounded-full hover:scale-115",
         outline:
-          "rounded-lg before:rounded-lg after:rounded-lg hover:scale-115",
+          "rounded-lg before:rounded-tr-lg before:rounded-bl-lg after:rounded-lg hover:scale-115",
+        icon: "rounded-full before:rounded-full after:rounded-full hover:scale-115",
         // secondary:
         //   "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
         // link: "text-primary underline-offset-4 hover:underline",

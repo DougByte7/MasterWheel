@@ -1,8 +1,8 @@
 import { Navbar } from "~/components/navbar"
 import type { Route } from "./+types/home"
 
-import Roulette from "~/components/roulette"
-import { RouletteSettings } from "~/components/home/roullete-settings"
+import Roulette from "~/components/home/roulette"
+import { RouletteSettings } from "~/components/home/roulette-settings"
 
 export function meta({}: Route.MetaArgs) {
   return [

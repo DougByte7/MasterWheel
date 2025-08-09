@@ -1,28 +1,11 @@
 import { useState, useRef } from "react"
-import { Button } from "./ui/button"
+import { Button } from "../ui/button"
 import confetti from "canvas-confetti"
-import clsx from "clsx"
-import { sets } from "dump/sets"
-import { Dialog, DialogContent, DialogFooter } from "./ui/dialog"
-import Copier from "./ui/copier"
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip"
+import { Dialog, DialogContent, DialogFooter } from "../ui/dialog"
+import Copier from "../ui/copier"
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import { DialogTitle } from "@radix-ui/react-dialog"
-
-const forbiddenChars = /[<>:"/\\|?*]/g
-
-const segments = sets
-  .filter((set) => set.type === "Secret Pack")
-  .slice(0, 10)
-  .map<PrizeImg>((set) => ({
-    label: set.name,
-    img:
-      "/packs/" +
-      set.name.replaceAll(" ", "_").replaceAll(forbiddenChars, "") +
-      ".webp",
-    alt: set.icon.name,
-  }))
-
-console.log(segments.length)
+import { useRoulettePrizes, type RoulettePrize } from "./state"
 
 const colors = ["fill-[#131857]", "fill-[#1a2685]"]
 
@@ -82,21 +65,10 @@ const launchCustomConfetti = async () => {
 
 const SPIN_DURATION = 4000
 
-type PrizeLabel = {
-  label: string
-}
-
-type PrizeImg = {
-  label: string
-  img: string
-  alt: string
-}
-
-type Prize = PrizeLabel | PrizeImg
-
 export default function Roulette() {
+  const segments = useRoulettePrizes()
   const [spinning, setSpinning] = useState(false)
-  const [selected, setSelected] = useState<Prize | null>(null)
+  const [selected, setSelected] = useState<RoulettePrize | null>(null)
   const wheelRef = useRef<SVGSVGElement>(null)
   const rotationRef = useRef(0)
   const segmentAngle = 360 / segments.length
@@ -142,7 +114,7 @@ export default function Roulette() {
               className="w-full, h-full"
               viewBox="0 0 200 200"
             >
-              {segments.map(({ label, img }, i) => {
+              {segments.map(({ label }, i) => {
                 const segmentCenterAngle = segmentAngle / 2
                 const startAngle = 270 - segmentCenterAngle + i * segmentAngle
                 const endAngle = startAngle + segmentAngle
@@ -182,10 +154,10 @@ export default function Roulette() {
                         segments.length > 50
                           ? 2
                           : segments.length > 25
-                          ? 4
-                          : label.length > 14
-                          ? 6
-                          : 8
+                            ? 4
+                            : label.length > 14
+                              ? 6
+                              : 8
                       }
                       transform={`rotate(${textAngle}, ${textX}, ${textY})`}
                       fill="aliceblue"

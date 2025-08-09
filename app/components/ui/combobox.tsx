@@ -20,12 +20,21 @@ export interface ComboboxOption {
 
 interface ComboboxProps {
   options: ComboboxOption[]
-  label: string
+  value: string
+  label?: string
   placeholder?: string
+  onChange?: (value: string) => void
 }
-export function Combobox({ options, label, placeholder }: ComboboxProps) {
+export function Combobox({
+  options,
+  label,
+  placeholder,
+  value,
+  onChange,
+}: ComboboxProps) {
   const [open, setOpen] = useState(false)
-  const [value, setValue] = useState("")
+  const [v, setValue] = useState("")
+  const selectedValue = value ?? v
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -55,7 +64,10 @@ export function Combobox({ options, label, placeholder }: ComboboxProps) {
                   key={option.value}
                   value={option.value}
                   onSelect={(currentValue) => {
-                    setValue(currentValue === value ? "" : currentValue)
+                    const newValue =
+                      currentValue === selectedValue ? "" : currentValue
+                    if (onChange) onChange(newValue)
+                    setValue(newValue)
                     setOpen(false)
                   }}
                 >

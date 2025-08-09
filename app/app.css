@@ -48,7 +48,7 @@
 }
 
 :root {
-  --radius: 20px 2px;
+  --radius: 10px;
 
   --background: oklch(0.23 0.08 267.39);
   --foreground: aliceblue;
