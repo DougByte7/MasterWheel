@@ -12,6 +12,7 @@ import { useVirtualizer } from "@tanstack/react-virtual"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { Button } from "./button"
 import { ChevronsUpDown } from "lucide-react"
+import clsx from "clsx"
 
 interface SelectProps {
   clearable?: boolean
@@ -137,10 +138,10 @@ export function Select({
     >
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
+          <Button            
             role="combobox"
-            className="justify-between hover:scale-100 cursor-pointer w-full"
-            variant="outline"
+            className={clsx("justify-between cursor-pointer", value && "before:from-accent before:to-accent")}
+            variant="input"
             aria-expanded={open}
           >
             {options.find((o) => o.value === value)?.label ||

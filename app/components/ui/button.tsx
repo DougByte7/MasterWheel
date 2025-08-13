@@ -20,7 +20,7 @@ const buttonVariants = cva(
         //   "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
         // link: "text-primary underline-offset-4 hover:underline",
         input:
-          "before:hidden after:hidden font-sans dark:bg-input/30 selection:bg-primary selection:text-primary-foreground border-input flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+          "before:from-input before:to-input before:rounded-tr-lg before:rounded-bl-lg after:rounded-lg font-normal font-sans selection:bg-primary selection:text-primary-foreground rounded-lg flex w-full min-w-0 px-3 py-1 shadow-xs !text-base transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
       },
       size: {
         default: "text-lg p-2 after:m-0.5",

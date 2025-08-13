@@ -1,5 +1,5 @@
-import { ChevronsUpDown } from "lucide-react"
-import { useDeferredValue, useRef, useState } from "react"
+import { BrushCleaning, ChevronsUpDown, Plus } from "lucide-react"
+import { useRef, useState } from "react"
 import { Button } from "~/components/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog"
 import {
@@ -23,6 +23,7 @@ import type { CardFilters } from "./interfaces"
 import clsx from "clsx"
 import { cardAttributes, cardLinkMarkers, cardRaces, cardTypes } from "./config"
 import { Skeleton } from "../ui/skeleton"
+import { useDebouncedValue } from "~/hooks/use-debounced-value"
 
 export function PrizeSelector() {
   const [open, setOpen] = useState(false)
@@ -103,7 +104,7 @@ function PrizeOptions() {
           <>
             <div className="p-4 pb-0 flex gap-2 items-center flex-wrap">
               <Input
-                className="h-9 w-full mr-8"
+                className="w-full mr-8"
                 placeholder="Search sets..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -202,8 +203,8 @@ const initialFilters: Partial<CardFilters> = {
 
 function CardTab() {
   const [filters, setFilters] = useState<Partial<CardFilters>>(initialFilters)
-  const deferredFilters = useDeferredValue(filters)
-  const { data, isLoading } = useGetCards(deferredFilters)
+  const [debouncedFilters] = useDebouncedValue(filters, 250)
+  const { data, isLoading } = useGetCards(debouncedFilters)
   const { addPrize, addMultiplePrizes } = useRouletteActions()
 
   const cards =
@@ -315,7 +316,7 @@ function Filters({
   return (
     <div className="p-4 pb-0 flex gap-2 flex-wrap">
       <Input
-        className="h-9 w-36"
+        className="w-96"
         placeholder="Name"
         value={filters.fname}
         onChange={(e) => setFilters((f) => ({ ...f, fname: e.target.value }))}
@@ -331,7 +332,9 @@ function Filters({
       />
 
       <Input
-        className="h-9 w-20"
+        className="w-20"
+        type="number"
+        min={-1}
         placeholder="ATK"
         value={filters.atk}
         onChange={(e) =>
@@ -339,7 +342,9 @@ function Filters({
         }
       />
       <Input
-        className="h-9 w-20"
+        className="w-20"
+        type="number"
+        min={-1}
         placeholder="DEF"
         value={filters.def}
         onChange={(e) =>
@@ -347,7 +352,10 @@ function Filters({
         }
       />
       <Input
-        className="h-9 w-20"
+        className="w-20"
+        type="number"
+        min={0}
+        max={13}
         placeholder="Level"
         value={filters.level}
         onChange={(e) =>
@@ -373,7 +381,10 @@ function Filters({
         }
       />
       <Input
-        className="h-9 w-20"
+        className="w-20"
+        type="number"
+        min={0}
+        max={8}
         placeholder="Link"
         value={filters.link}
         onChange={(e) =>
@@ -391,7 +402,10 @@ function Filters({
         }
       />
       <Input
-        className="h-9 w-20"
+        className="w-20"
+        type="number"
+        min={0}
+        max={13}
         placeholder="Scale"
         value={filters.scale}
         onChange={(e) =>
@@ -414,7 +428,7 @@ function Filters({
       />
       <Select
         clearable
-        className="w-28"
+        className="w-32"
         placeholder="Has Effect"
         options={[
           { label: "Yes", value: "true" },
@@ -425,10 +439,18 @@ function Filters({
           setFilters((f) => ({ ...f, has_effect: value as any }))
         }
       />
-      <Button variant="outline" onClick={clearFilters}>
+      <Button
+        disabled={Object.values(filters).every(
+          (f) => f === "" || f === "master duel"
+        )}
+        variant="outline"
+        onClick={clearFilters}
+      >
+        <BrushCleaning />
         Clear filters
       </Button>
       <Button disabled={cardAmount === 0} variant="outline" onClick={selectAll}>
+        <Plus />
         Select All - [{cardAmount}]
       </Button>
     </div>
