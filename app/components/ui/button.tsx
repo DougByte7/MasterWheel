@@ -23,7 +23,7 @@ const buttonVariants = cva(
           "before:from-input before:to-input before:rounded-tr-lg before:rounded-bl-lg after:rounded-lg font-normal font-sans selection:bg-primary selection:text-primary-foreground rounded-lg flex w-full min-w-0 px-3 py-1 shadow-xs !text-base transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
       },
       size: {
-        default: "text-lg p-2 after:m-0.5",
+        default: "text-base p-2 after:m-0.5",
         // sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
         // lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         // icon: "size-9",

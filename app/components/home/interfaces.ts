@@ -1,3 +1,22 @@
+export type PrizeLabel = {
+  kind: "text"
+  label: string
+}
+
+export type PrizeImg = {
+  kind: "image"
+  label: string
+  img: string
+  alt: string
+}
+
+export type RoulettePrize = PrizeLabel | PrizeImg
+
+export interface Roulette {
+  name: string
+  prizes: RoulettePrize[]
+}
+
 export type CardType =
   | "Trap Card"
   | "Spell Card"

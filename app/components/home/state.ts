@@ -1,27 +1,11 @@
 import { create } from "zustand"
 import { immer } from "zustand/middleware/immer"
 import { persist, type StateStorage } from "zustand/middleware"
-import { defaultPrizes } from "./config"
+import { defaultPrizes, isRoulette } from "./config"
 import { get, set, del } from "idb-keyval"
+import { deflate, inflate } from "pako"
+import type { Roulette, RoulettePrize } from "./interfaces"
 
-type PrizeLabel = {
-  kind: "text"
-  label: string
-}
-
-type PrizeImg = {
-  kind: "image"
-  label: string
-  img: string
-  alt: string
-}
-
-export type RoulettePrize = PrizeLabel | PrizeImg
-
-interface Roulette {
-  name: string
-  prizes: RoulettePrize[]
-}
 interface RouletteState {
   wheels: Roulette[]
   activeWheel: number
@@ -39,13 +23,16 @@ interface RouletteActions {
     clearPrizes: VoidFunction
     shufflePrizes: VoidFunction
     sortPrizes: VoidFunction
+    getShareURL: () => string
+    getImportPreview: (b64url: string) => Roulette | "Invalid Code"
+    importShareURL: (b64url: string) => void
   }
 }
 
 const useRouletteStore = create<RouletteState & RouletteActions>()(
   immer(
     persist(
-      (set) => ({
+      (set, get) => ({
         activeWheel: 0,
         wheels: [
           {
@@ -108,6 +95,37 @@ const useRouletteStore = create<RouletteState & RouletteActions>()(
                 b.label.localeCompare(a.label)
               )
             }),
+          getShareURL: () => {
+            const data = get().wheels[get().activeWheel]
+            const json = JSON.stringify(data)
+            const compressed = deflate(json)
+            const b64url = toBase64Url(compressed)
+            return b64url
+          },
+          importShareURL: (b64url: string) =>
+            set((state) => {
+              const bytes = fromBase64Url(b64url)
+              const json = inflate(bytes, { to: "string" }) as string
+              const data = JSON.parse(json)
+
+              if (!isRoulette(data)) return
+
+              state.wheels.push(data)
+              state.activeWheel = state.wheels.length - 1
+            }),
+          getImportPreview: (b64url: string) => {
+            try {
+              const bytes = fromBase64Url(b64url)
+              const json = inflate(bytes, { to: "string" }) as string
+              const data = JSON.parse(json)
+
+              if (!isRoulette(data)) return "Invalid Code"
+
+              return data
+            } catch (e) {
+              return "Invalid Code"
+            }
+          },
         },
       }),
       {
@@ -156,3 +174,20 @@ export const useRouletteActiveWheelIndex = () =>
   useRouletteStore((state) => state.activeWheel)
 
 export const useRouletteWheels = () => useRouletteStore((state) => state.wheels)
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = ""
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
+
+  const b64 = encodeURIComponent(btoa(binary))
+  return b64
+}
+
+function fromBase64Url(b64url: string): Uint8Array {
+  const b64 = decodeURIComponent(b64url)
+  const pad = b64.length % 4 ? "===".slice(b64.length % 4) : ""
+  const str = atob(b64 + pad)
+  const arr = new Uint8Array(str.length)
+  for (let i = 0; i < str.length; i++) arr[i] = str.charCodeAt(i)
+  return arr
+}

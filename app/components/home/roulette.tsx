@@ -184,7 +184,9 @@ export default function Roulette() {
               disabled={spinning || segments.length === 0}
               onClick={spin}
             >
-              <div className="p-11 text-fancy text-3xl">SPIN</div>
+              <div className="p-8 aspect-square text-fancy text-3xl flex items-center">
+                SPIN
+              </div>
             </Button>
           </div>
         </div>

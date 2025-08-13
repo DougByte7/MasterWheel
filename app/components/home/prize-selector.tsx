@@ -2,11 +2,7 @@ import { BrushCleaning, ChevronsUpDown, Plus } from "lucide-react"
 import { useRef, useState } from "react"
 import { Button } from "~/components/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog"
-import {
-  useRouletteActions,
-  useRouletteActiveWheel,
-  type RoulettePrize,
-} from "./state"
+import { useRouletteActions, useRouletteActiveWheel } from "./state"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { sets } from "dump/sets"
 import { Input } from "~/components/ui/input"
@@ -19,7 +15,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { useGetCards } from "./queries"
 import { Select } from "~/components/ui/select"
-import type { CardFilters } from "./interfaces"
+import type { CardFilters, RoulettePrize } from "./interfaces"
 import clsx from "clsx"
 import { cardAttributes, cardLinkMarkers, cardRaces, cardTypes } from "./config"
 import { Skeleton } from "../ui/skeleton"
@@ -117,7 +113,8 @@ function PrizeOptions() {
                   addMultiplePrizes(normalizedSets.flat().toReversed())
                 }
               >
-                Select All - [{filteredSets.length}]
+                <Plus />
+                Select All - [{filteredSets.length.toLocaleString()}]
               </Button>
             </div>
 
@@ -451,7 +448,7 @@ function Filters({
       </Button>
       <Button disabled={cardAmount === 0} variant="outline" onClick={selectAll}>
         <Plus />
-        Select All - [{cardAmount}]
+        Select All - [{cardAmount.toLocaleString()}]
       </Button>
     </div>
   )
@@ -479,7 +476,12 @@ function SetItem({ isCard, set, onSelect }: SetItemProps) {
           />
         </picture>
       )}
-      <span className="absolute left-0 right-0 z-10 text-shadow-accent bg-black/75 w-full text-balance text-3xl p-1">
+      <span
+        className={clsx(
+          "absolute left-0 right-0 z-10 text-shadow-accent bg-black/75 w-full text-balance p-1",
+          set.label.length > 30 ? "text-xl" : "text-3xl"
+        )}
+      >
         {set.label}
       </span>
     </Button>

@@ -3,8 +3,11 @@ import type {
   CardRace,
   CardType,
   CardAttribute,
+  PrizeLabel,
+  PrizeImg,
+  Roulette,
+  RoulettePrize,
 } from "./interfaces"
-import type { RoulettePrize } from "./state"
 
 export const defaultPrizes: RoulettePrize[] = [
   {
@@ -157,3 +160,30 @@ export const cardLinkMarkers: CardLinkMarker[] = [
   "Left",
   "Top-Left",
 ]
+
+function isPrizeLabel(obj: any): obj is PrizeLabel {
+  return obj && obj.kind === "text" && typeof obj.label === "string"
+}
+
+function isPrizeImg(obj: any): obj is PrizeImg {
+  return (
+    obj &&
+    obj.kind === "image" &&
+    typeof obj.label === "string" &&
+    typeof obj.img === "string" &&
+    typeof obj.alt === "string"
+  )
+}
+
+function isRoulettePrize(obj: any): obj is RoulettePrize {
+  return isPrizeLabel(obj) || isPrizeImg(obj)
+}
+
+export function isRoulette(obj: any): obj is Roulette {
+  return (
+    obj &&
+    typeof obj.name === "string" &&
+    Array.isArray(obj.prizes) &&
+    obj.prizes.every(isRoulettePrize)
+  )
+}
