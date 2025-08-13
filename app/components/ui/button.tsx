@@ -12,7 +12,7 @@ const buttonVariants = cva(
         default:
           "text-primary-foreground rounded-full before:rounded-full after:rounded-full hover:scale-115",
         destructive:
-          "before:from-red-200 before:to-destructive text-primary-foreground rounded-full before:rounded-full after:rounded-full hover:scale-115",
+          "before:from-red-200 before:to-destructive disabled:before:from-slate-200 disabled:text-slate-500 disabled:before:to-slate-500 rounded-lg before:rounded-tr-lg before:rounded-bl-lg after:rounded-lg hover:scale-115 text-destructive",
         outline:
           "rounded-lg before:rounded-tr-lg before:rounded-bl-lg after:rounded-lg hover:scale-115",
         icon: "rounded-full before:rounded-full after:rounded-full hover:scale-115",

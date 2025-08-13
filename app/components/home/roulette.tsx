@@ -5,7 +5,12 @@ import { Dialog, DialogContent, DialogFooter } from "../ui/dialog"
 import Copier from "../ui/copier"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import { DialogTitle } from "@radix-ui/react-dialog"
-import { useRoulettePrizes, type RoulettePrize } from "./state"
+import {
+  useRouletteActions,
+  useRouletteActiveWheel,
+  type RoulettePrize,
+} from "./state"
+import { Trash2 } from "lucide-react"
 
 const colors = ["fill-[#131857]", "fill-[#1a2685]"]
 
@@ -66,9 +71,13 @@ const launchCustomConfetti = async () => {
 const SPIN_DURATION = 4000
 
 export default function Roulette() {
-  const segments = useRoulettePrizes()
+  const { prizes: segments } = useRouletteActiveWheel()
+  const { deletePrize } = useRouletteActions()
   const [spinning, setSpinning] = useState(false)
-  const [selected, setSelected] = useState<RoulettePrize | null>(null)
+  const [selected, setSelected] = useState<number | null>(null)
+  const prize: RoulettePrize | null = Number.isFinite(selected)
+    ? segments[selected!]
+    : null
   const wheelRef = useRef<SVGSVGElement>(null)
   const rotationRef = useRef(0)
   const segmentAngle = 360 / segments.length
@@ -93,7 +102,7 @@ export default function Roulette() {
     setTimeout(() => {
       confettiFx.play()
       setSpinning(false)
-      setSelected(segments[selectedIndex]!)
+      setSelected(selectedIndex)
       launchCustomConfetti()
     }, SPIN_DURATION)
   }
@@ -172,7 +181,7 @@ export default function Roulette() {
 
             <Button
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
-              disabled={spinning}
+              disabled={spinning || segments.length === 0}
               onClick={spin}
             >
               <div className="p-11 text-fancy text-3xl">SPIN</div>
@@ -181,29 +190,47 @@ export default function Roulette() {
         </div>
       </div>
 
-      <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
+      <Dialog
+        open={typeof selected === "number"}
+        onOpenChange={() => setSelected(null)}
+      >
         <DialogContent className="sm:max-w-fit" showCloseButton={false}>
-          {selected && "img" in selected && (
+          <Button
+            className="absolute -right-6 -top-6"
+            variant="destructive"
+            title="Delete"
+            onClick={() => {
+              deletePrize(selected!)
+              setSelected(null)
+            }}
+          >
+            <Trash2 className="text-destructive size-6 m-0.5" />
+          </Button>
+          {prize?.kind === "image" && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="max-h-[70vh]">
                   <img
                     className="w-auto h-full mx-auto"
-                    src={selected.img}
-                    alt={selected.alt}
+                    src={prize.img}
+                    alt={prize.alt}
                     width={512}
                     height={1024}
+                    onError={(e) => {
+                      e.currentTarget.src = "/card.png"
+                      e.currentTarget.alt = "Image not found"
+                    }}
                   />
                 </div>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                <p>{selected.alt}</p>
+                <p>{prize.alt}</p>
               </TooltipContent>
             </Tooltip>
           )}
           <DialogFooter>
             <DialogTitle className="text-2xl font-sans !font-semibold flex items-center gap-3">
-              {selected?.label} <Copier text={selected?.label ?? ""} />
+              {prize?.label} <Copier text={prize?.label ?? ""} />{" "}
             </DialogTitle>
           </DialogFooter>
         </DialogContent>

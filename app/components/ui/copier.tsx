@@ -8,7 +8,7 @@ export default function Copier({ text }: { text: string }) {
     try {
       await navigator.clipboard.writeText(text)
     } catch (error) {
-      alert(error.message)
+      alert((error as Error).message)
     }
     setCopied(true)
     setTimeout(() => setCopied(false), 1000)

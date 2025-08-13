@@ -4001,7 +4001,7 @@ export const sets = [
         name: "Malefic",
       },
     ],
-    name: "Terra Firma Transcendants",
+    name: "Terra Firma Transcendents",
     release: "2022-01-19T06:00:00.000Z",
     icon: {
       _id: "60c2b3aaa0e24f2d54a51f1e",
@@ -4009,7 +4009,7 @@ export const sets = [
     },
     linkedArticle: {
       _id: "61fa0bf4bf1e67f01556606e",
-      title: "Secret Pack: Terra Firma Transcendants",
+      title: "Secret Pack: Terra Firma Transcendents",
       url: "/sets/terra-firma-transcendants/",
       image: "/mdm_img/content/packs/terra-firma-transcendants.webp",
     },

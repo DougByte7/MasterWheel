@@ -5,9 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function fmtFileName(name: string) {
+export function fmtFileName(name: string, forgiveQuotes = false) {
   // Remove forbidden characters
-  return name.replaceAll(" ", "_").replaceAll(/[\x00-\x1F\x7F<>:"/\\|?*]/g, "")
+  const forbiddenChars = forgiveQuotes
+    ? /[\x00-\x1F\x7F<>:/\\|?*]/g
+    : /[\x00-\x1F\x7F<>:"/\\|?*']/g
+  return name.replaceAll(" ", "_").replaceAll(forbiddenChars, "")
 }
 
 export function fmtTxtForSearch(str: string) {
@@ -15,4 +18,18 @@ export function fmtTxtForSearch(str: string) {
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
+}
+
+export function chunkArray<T>(arr: T[], chunkSize: number): T[][] {
+  const result = []
+  for (let i = 0; i < arr.length; i += chunkSize) {
+    result.push(arr.slice(i, i + chunkSize))
+  }
+  return result
+}
+
+export function arrayToOptions<T extends string | number>(
+  arr: T[]
+): Array<{ label: string; value: T }> {
+  return arr.map((v) => ({ label: v as string, value: v }))
 }

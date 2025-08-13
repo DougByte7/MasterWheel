@@ -19,8 +19,6 @@ const errors = [
   "Link_Generation",
   "Synchro_of_Unity",
   "Power_of_the_Dragon",
-  "Cell_A_Corruption",
-  "Terra_Firma_Transcendants",
   "Rage_of_Cipher",
   "Cybernetic_Successor",
   "Dragonmaid-To-Order",
@@ -47,8 +45,12 @@ const packsDir = path.join(
   "packs"
 )
 
-async function fetchAndSavePackImg(pack: string) {
-  const packImgUrl = `https://yugipedia.com/api.php?action=query&format=json&prop=imageinfo&titles=File%3A${pack}-Pack-Master_Duel%2Epng&iiprop=url&iiurlwidth=320&smaxage=86400&maxage=86400`
+async function fetchAndSavePackImg(pack: string, isStructureDeck = false) {
+  console.log(
+    `Fetching image for pack: ${pack}`,
+    isStructureDeck ? "Structure Deck" : "Pack"
+  )
+  const packImgUrl = `https://yugipedia.com/api.php?action=query&format=json&prop=imageinfo&titles=File%3A${pack}-${isStructureDeck ? "Card_Case" : "Pack"}-Master_Duel%2Epng&iiprop=url&iiurlwidth=320&smaxage=86400&maxage=86400`
   const res = await fetch(packImgUrl)
   const imgData = await res.json()
 
@@ -63,7 +65,7 @@ async function fetchAndSavePackImg(pack: string) {
 
   await streamPipeline(
     res2.body,
-    fs.createWriteStream(path.join(packsDir, `${pack}.png`))
+    fs.createWriteStream(path.join(packsDir, `${fmtFileName(pack)}.png`))
   )
 }
 
@@ -77,5 +79,12 @@ sets
   })
 
   .forEach((set, i) =>
-    setTimeout(() => fetchAndSavePackImg(fmtFileName(set.name)), i * 500)
+    setTimeout(
+      () =>
+        fetchAndSavePackImg(
+          fmtFileName(set.name, true),
+          set.type === "Structure Deck"
+        ),
+      i * 500
+    )
   )
