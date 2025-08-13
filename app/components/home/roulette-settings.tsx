@@ -1,9 +1,6 @@
-import { useState, useRef } from "react"
-import { sets } from "dump/sets"
 import {
   ArrowUpDown,
   Bolt,
-  ChevronsUpDown,
   Plus,
   Shuffle,
   Trash2,
@@ -24,15 +21,10 @@ import {
   useRouletteActiveWheel,
   useRouletteActiveWheelIndex,
   useRouletteWheels,
-  type RoulettePrize,
 } from "./state"
-import { chunkArray, fmtFileName, fmtTxtForSearch } from "~/lib/utils"
 import clsx from "clsx"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
-import { useVirtualizer } from "@tanstack/react-virtual"
 import { Select } from "../ui/select"
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog"
-import { Tabs, TabsList, TabsTrigger } from "../ui/tabs"
 import { PrizeSelector } from "./prize-selector"
 
 export function RouletteSettings() {

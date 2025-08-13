@@ -3,8 +3,6 @@ import { immer } from "zustand/middleware/immer"
 import { persist, type StateStorage } from "zustand/middleware"
 import { defaultPrizes } from "./config"
 import { get, set, del } from "idb-keyval"
-import { s } from "node_modules/react-router/dist/development/components-CuPfnyiZ.mjs"
-import type { R } from "node_modules/@react-router/dev/dist/routes-CZR-bKRt"
 
 type PrizeLabel = {
   kind: "text"
