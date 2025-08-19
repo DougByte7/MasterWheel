@@ -1,9 +1,11 @@
 export type PrizeLabel = {
+  id: string
   kind: "text"
   label: string
 }
 
 export type PrizeImg = {
+  id: string
   kind: "image"
   label: string
   img: string

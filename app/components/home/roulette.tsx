@@ -1,18 +1,13 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useMemo } from "react"
 import { Button } from "../ui/button"
 import confetti from "canvas-confetti"
 import { Dialog, DialogContent, DialogFooter } from "../ui/dialog"
 import Copier from "../ui/copier"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import { DialogTitle } from "@radix-ui/react-dialog"
-import {
-  useRouletteActions,
-  useRouletteActiveWheel,
-  type RoulettePrize,
-} from "./state"
+import { useRouletteActions, useRouletteActiveWheel } from "./state"
 import { Trash2 } from "lucide-react"
-
-const colors = ["fill-[#131857]", "fill-[#1a2685]"]
+import type { RoulettePrize } from "./interfaces"
 
 async function shapeFromImage(imageData: {
   src: string
@@ -68,6 +63,7 @@ const launchCustomConfetti = async () => {
   })
 }
 
+const COLORS = ["fill-[#131857]", "fill-[#1a2685]"]
 const SPIN_DURATION = 4000
 
 export default function Roulette() {
@@ -86,8 +82,10 @@ export default function Roulette() {
     if (spinning || !wheelRef.current) return
     const spinFx = new Audio("/audio/spin.mp3")
     const confettiFx = new Audio("/audio/shuffle.mp3")
+    spinFx.load()
+    confettiFx.load()
     setSpinning(true)
-    spinFx.play()
+    spinFx.play().catch(() => {})
 
     const selectedIndex = Math.floor(Math.random() * segments.length)
     const selectedAngle = selectedIndex * segmentAngle
@@ -96,15 +94,22 @@ export default function Roulette() {
 
     rotationRef.current += 360 - (rotationRef.current % 360) + newRotation
 
-    wheelRef.current.style.transition = `transform ${SPIN_DURATION}ms cubic-bezier(0.33, 1, 0.68, 1)`
-    wheelRef.current.style.transform = `rotate(${rotationRef.current}deg)`
-
-    setTimeout(() => {
-      confettiFx.play()
+    const onEndTransition = () => {
+      wheelRef.current!.removeEventListener("transitionend", onEndTransition)
+      confettiFx.play().catch(() => {})
       setSpinning(false)
       setSelected(selectedIndex)
       launchCustomConfetti()
-    }, SPIN_DURATION)
+    }
+    wheelRef.current.addEventListener("transitionend", onEndTransition, {
+      once: true,
+    })
+
+    const el = wheelRef.current
+    requestAnimationFrame(() => {
+      el.style.transition = `transform ${SPIN_DURATION}ms cubic-bezier(0.33, 1, 0.68, 1)`
+      el.style.transform = `rotate(${rotationRef.current}deg)`
+    })
   }
 
   return (
@@ -117,66 +122,107 @@ export default function Roulette() {
           </div>
 
           {/* Roleta */}
-          <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-[#9bfcff] shadow-[]">
+          <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-[#9bfcff] shadow">
             <svg
               ref={wheelRef}
-              className="w-full, h-full"
+              className="w-full h-full will-change-transform translate-z-0"
               viewBox="0 0 200 200"
             >
-              {segments.map(({ label }, i) => {
-                const segmentCenterAngle = segmentAngle / 2
-                const startAngle = 270 - segmentCenterAngle + i * segmentAngle
-                const endAngle = startAngle + segmentAngle
-                const largeArcFlag = segmentAngle > 180 ? 1 : 0
+              {segments.length > 250 ? (
+                <svg
+                  className="scale-115 origin-center size-full"
+                  viewBox="-110 -110 220 220"
+                >
+                  <defs>
+                    <path
+                      className="stroke-[#6151f3]"
+                      id="slice"
+                      d="M0,0 L100,0 A100,100 0 0 1 99.950656,3.141076 Z"
+                    />
 
-                // Cálculo das posições usando seno/cosseno para path de pizza
-                const x1 = 100 + 100 * Math.cos((Math.PI * startAngle) / 180)
-                const y1 = 100 + 100 * Math.sin((Math.PI * startAngle) / 180)
-                const x2 = 100 + 100 * Math.cos((Math.PI * endAngle) / 180)
-                const y2 = 100 + 100 * Math.sin((Math.PI * endAngle) / 180)
+                    <g id="pair">
+                      <use href="#slice" fill="#131857" />
+                      <use
+                        href="#slice"
+                        fill="#1a2685"
+                        transform="rotate(1.8)"
+                      />
+                    </g>
+                  </defs>
 
-                const pathData = `
-                M100,100 
-                L${x1},${y1} 
-                A100,100 0 ${largeArcFlag},1 ${x2},${y2} 
+                  <g>
+                    {Array.from({ length: 100 }, (_, i) => (
+                      <use
+                        key={i}
+                        href="#pair"
+                        transform={`rotate(${i * 3.6})`}
+                      />
+                    ))}
+                  </g>
+
+                  <circle
+                    r="100"
+                    fill="none"
+                    stroke="#0d133f"
+                    stroke-width="2"
+                  />
+                </svg>
+              ) : (
+                segments.map(({ label, id }, i) => {
+                  const segmentCenterAngle = segmentAngle / 2
+                  const startAngle = 270 - segmentCenterAngle + i * segmentAngle
+                  const endAngle = startAngle + segmentAngle
+                  const largeArcFlag = segmentAngle > 180 ? 1 : 0
+
+                  // Cálculo das posições usando seno/cosseno para path de pizza
+                  const x1 = 100 + 100 * Math.cos((Math.PI * startAngle) / 180)
+                  const y1 = 100 + 100 * Math.sin((Math.PI * startAngle) / 180)
+                  const x2 = 100 + 100 * Math.cos((Math.PI * endAngle) / 180)
+                  const y2 = 100 + 100 * Math.sin((Math.PI * endAngle) / 180)
+
+                  const pathData = `
+                M100,100
+                L${x1},${y1}
+                A100,100 0 ${largeArcFlag},1 ${x2},${y2}
                 Z
               `
 
-                const textAngle = startAngle + segmentCenterAngle
-                const textX = 100 + 60 * Math.cos((Math.PI * textAngle) / 180)
-                const textY = 100 + 60 * Math.sin((Math.PI * textAngle) / 180)
+                  const textAngle = startAngle + segmentCenterAngle
+                  const textX = 100 + 60 * Math.cos((Math.PI * textAngle) / 180)
+                  const textY = 100 + 60 * Math.sin((Math.PI * textAngle) / 180)
 
-                const color = colors[i % 2]
+                  const color = COLORS[i % 2]
 
-                return (
-                  <g key={i}>
-                    <path
-                      className={`stroke-[#6151f3] ${color}`}
-                      d={pathData}
-                    />
-                    <text
-                      x={textX}
-                      y={textY}
-                      textAnchor="middle"
-                      alignmentBaseline="middle"
-                      fontSize={
-                        segments.length > 50
-                          ? 2
-                          : segments.length > 25
-                            ? 4
-                            : label.length > 14
-                              ? 6
-                              : 8
-                      }
-                      transform={`rotate(${textAngle}, ${textX}, ${textY})`}
-                      fill="aliceblue"
-                    >
-                      {label.slice(0, 16)}
-                      {label.length > 16 ? "..." : ""}
-                    </text>
-                  </g>
-                )
-              })}
+                  return (
+                    <g key={id}>
+                      <path
+                        className={`stroke-[#6151f3] ${color}`}
+                        d={pathData}
+                      />
+                      <text
+                        x={textX}
+                        y={textY}
+                        textAnchor="middle"
+                        alignmentBaseline="middle"
+                        fontSize={
+                          segments.length > 50
+                            ? 2
+                            : segments.length > 25
+                              ? 4
+                              : label.length > 14
+                                ? 6
+                                : 8
+                        }
+                        transform={`rotate(${textAngle}, ${textX}, ${textY})`}
+                        fill="aliceblue"
+                      >
+                        {label.slice(0, 16)}
+                        {label.length > 16 ? "..." : ""}
+                      </text>
+                    </g>
+                  )
+                })
+              )}
             </svg>
 
             <Button
@@ -192,51 +238,65 @@ export default function Roulette() {
         </div>
       </div>
 
-      <Dialog
-        open={typeof selected === "number"}
-        onOpenChange={() => setSelected(null)}
-      >
-        <DialogContent className="sm:max-w-fit" showCloseButton={false}>
-          <Button
-            className="absolute -right-6 -top-6"
-            variant="destructive"
-            title="Delete"
-            onClick={() => {
-              deletePrize(selected!)
-              setSelected(null)
-            }}
-          >
-            <Trash2 className="text-destructive size-6 m-0.5" />
-          </Button>
-          {prize?.kind === "image" && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="max-h-[70vh]">
-                  <img
-                    className="w-auto h-full mx-auto"
-                    src={prize.img}
-                    alt={prize.alt}
-                    width={512}
-                    height={1024}
-                    onError={(e) => {
-                      e.currentTarget.src = "/card.png"
-                      e.currentTarget.alt = "Image not found"
-                    }}
-                  />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                <p>{prize.alt}</p>
-              </TooltipContent>
-            </Tooltip>
-          )}
-          <DialogFooter>
-            <DialogTitle className="text-2xl font-sans !font-semibold flex items-center gap-3">
-              {prize?.label} <Copier text={prize?.label ?? ""} />{" "}
-            </DialogTitle>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PrizeDialog
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        prize={prize}
+        onDelete={() => {
+          deletePrize(selected!)
+          setSelected(null)
+        }}
+      />
     </div>
+  )
+}
+
+interface PrizeDialogProps {
+  open: boolean
+  prize: RoulettePrize | null
+  onClose: VoidFunction
+  onDelete: VoidFunction
+}
+function PrizeDialog({ open, prize, onClose, onDelete }: PrizeDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-fit" showCloseButton={false}>
+        <Button
+          className="absolute -right-6 -top-6"
+          variant="destructive"
+          title="Delete"
+          onClick={onDelete}
+        >
+          <Trash2 className="text-destructive size-6 m-0.5" /> Delete from wheel
+        </Button>
+        {prize?.kind === "image" && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="max-h-[70vh]">
+                <img
+                  className="w-auto h-full mx-auto"
+                  src={prize.img}
+                  alt={prize.alt}
+                  width={512}
+                  height={1024}
+                  onError={(e) => {
+                    e.currentTarget.src = "/card.png"
+                    e.currentTarget.alt = "Image not found"
+                  }}
+                />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <p>{prize.alt}</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+        <DialogFooter>
+          <DialogTitle className="text-2xl font-sans !font-semibold flex items-center gap-3">
+            {prize?.label} <Copier text={prize?.label ?? ""} />{" "}
+          </DialogTitle>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

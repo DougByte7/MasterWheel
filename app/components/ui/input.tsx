@@ -11,7 +11,7 @@ function BaseInput({
   return (
     <div
       className={cn(
-        "relative p-2 h-10  w-full before:from-input before:to-input before:rounded-tr-lg before:rounded-bl-lg before:absolute before:inset-0 before:z-[-2] before:bg-gradient-to-br after:bg-card after:absolute after:inset-0.5 after:z-[-1] after:rounded-lg rounded-lg",
+        "relative p-2 h-10 w-full before:from-input before:to-input before:rounded-tr-lg before:rounded-bl-lg before:absolute before:inset-0 before:z-[-2] before:bg-gradient-to-br after:bg-card after:absolute after:inset-0.5 after:z-[-1] after:rounded-lg rounded-lg",
         props.value && "before:from-accent before:to-accent",
         className
       )}

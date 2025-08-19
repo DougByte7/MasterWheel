@@ -1,5 +1,5 @@
 import { BrushCleaning, ChevronsUpDown, Plus } from "lucide-react"
-import { useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "~/components/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog"
 import { useRouletteActions, useRouletteActiveWheel } from "./state"
@@ -20,6 +20,7 @@ import clsx from "clsx"
 import { cardAttributes, cardLinkMarkers, cardRaces, cardTypes } from "./config"
 import { Skeleton } from "../ui/skeleton"
 import { useDebouncedValue } from "~/hooks/use-debounced-value"
+import { Textarea } from "../ui/textarea"
 
 export function PrizeSelector() {
   const [open, setOpen] = useState(false)
@@ -48,25 +49,31 @@ function PrizeOptions() {
   const [search, setSearch] = useState("")
   const { addPrize, addMultiplePrizes } = useRouletteActions()
   const wheel = useRouletteActiveWheel()
-  const prizeLabels = wheel.prizes.map((p) => p.label)
+  const labelCounts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const p of wheel.prizes) {
+      map.set(p.label, (map.get(p.label) ?? 0) + 1)
+    }
+    return map
+  }, [wheel.prizes])
+
   const [types] = useState(() =>
     Array.from(new Set(sets.map((set) => set.type))).sort((a, b) => {
       if (a === "Secret Pack") return -1
       return a.localeCompare(b)
     })
   )
-  const [tab, setTab] = useState(types[0])
+  const [tab, setTab] = useState("Text")
 
   const filteredSets = sets
-    .filter(
-      (set) =>
-        !prizeLabels.includes(set.name) &&
-        fmtTxtForSearch(set.name).includes(fmtTxtForSearch(search))
+    .filter((set) =>
+      fmtTxtForSearch(set.name).includes(fmtTxtForSearch(search))
     )
     .filter((set) => set.type === tab)
   const normalizedSets: RoulettePrize[][] = chunkArray(
     filteredSets
       .map((set) => ({
+        id: crypto.randomUUID(),
         kind: "image" as const,
         label: set.name,
         alt: set.icon.name,
@@ -88,6 +95,7 @@ function PrizeOptions() {
     <>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="m-4 mb-0">
+          <TabsTrigger value={"Text"}>Text</TabsTrigger>
           {types.map((type) => (
             <TabsTrigger key={type} value={type}>
               {type}
@@ -96,7 +104,11 @@ function PrizeOptions() {
           <TabsTrigger value={"Card"}>Card</TabsTrigger>
         </TabsList>
 
-        {tab !== "Card" && (
+        <TabsContent value="Text">
+          <TextTab />
+        </TabsContent>
+
+        {!["Card", "Text"].includes(tab) && (
           <>
             <div className="p-4 pb-0 flex gap-2 items-center flex-wrap">
               <Input
@@ -157,6 +169,7 @@ function PrizeOptions() {
                           <SetItem
                             key={virtualRow.index + "-" + item.label}
                             set={item}
+                            count={labelCounts.get(item.label)}
                             onSelect={() => addPrize(item)}
                           />
                         ))}
@@ -203,10 +216,19 @@ function CardTab() {
   const [debouncedFilters] = useDebouncedValue(filters, 250)
   const { data, isLoading } = useGetCards(debouncedFilters)
   const { addPrize, addMultiplePrizes } = useRouletteActions()
+  const wheel = useRouletteActiveWheel()
+
+  const labelCounts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const p of wheel.prizes) {
+      map.set(p.label, (map.get(p.label) ?? 0) + 1)
+    }
+    return map
+  }, [wheel.prizes])
 
   const cards =
     data?.data?.map((card) => ({
-      key: card.id,
+      id: crypto.randomUUID(),
       kind: "image" as const,
       label: card.name,
       img: card.card_images?.[0]?.image_url_cropped || "/card.png",
@@ -277,11 +299,12 @@ function CardTab() {
                   }}
                 >
                   <div className="grid grid-cols-5 gap-4 p-2">
-                    {set.map(({ key, ...item }) => (
+                    {set.map((item) => (
                       <SetItem
-                        key={key}
+                        key={item.id}
                         isCard
                         set={item}
+                        count={labelCounts.get(item.label)}
                         onSelect={() => addPrize(item)}
                       />
                     ))}
@@ -296,6 +319,32 @@ function CardTab() {
   )
 }
 
+function TextTab() {
+  const wheel = useRouletteActiveWheel()
+  const { setTextPrizes } = useRouletteActions()
+  const [value, setValue] = useState(() =>
+    wheel.prizes
+      .filter((p) => p.kind === "text")
+      .map((p) => p.label)
+      .join("\n")
+  )
+  const [debouncedValue] = useDebouncedValue(value, 250)
+
+  useEffect(() => {
+    setTextPrizes(debouncedValue.split("\n").filter(Boolean))
+  }, [debouncedValue])
+
+  return (
+    <Textarea
+      className="m-4 h-128"
+      placeholder="Type your prizes here, one per line..."
+      value={value}
+      onChange={(e) => {
+        setValue(e.target.value)
+      }}
+    />
+  )
+}
 interface FiltersProps {
   filters: Partial<CardFilters>
   cardAmount: number
@@ -457,11 +506,23 @@ function Filters({
 interface SetItemProps {
   isCard?: boolean
   set: RoulettePrize
+  count?: number
   onSelect: VoidFunction
 }
-function SetItem({ isCard, set, onSelect }: SetItemProps) {
+function SetItem({ isCard, set, count, onSelect }: SetItemProps) {
   return (
-    <Button variant="outline" className="size-42" onClick={onSelect}>
+    <Button
+      variant="outline"
+      className="size-42"
+      onClick={onSelect}
+      onContextMenu={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        if (!count) return
+
+        // todo - remove from wheel
+      }}
+    >
       {set.kind === "image" && (
         <picture className="absolute overflow-hidden size-41 rounded-lg">
           <img
@@ -482,6 +543,7 @@ function SetItem({ isCard, set, onSelect }: SetItemProps) {
           set.label.length > 30 ? "text-xl" : "text-3xl"
         )}
       >
+        {!!count && <span className="text-destructive">x{count}</span>}{" "}
         {set.label}
       </span>
     </Button>

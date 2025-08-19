@@ -36,7 +36,7 @@ export default function Home() {
 
   return (
     <main className="grid items-center justify-items-center pt-2 pb-4 gap-4">
-      <Navbar />
+      {/* <Navbar /> */}
       <h1 className="z-10 my-4 text-8xl text-fancy text-center">{name}</h1>
       <div className="relative">
         <RouletteSettings />
@@ -48,6 +48,7 @@ export default function Home() {
 }
 
 function ShareDialog() {
+  "use no memo"
   const { getShareURL, getImportPreview, importShareURL } = useRouletteActions()
   const [open, setOpen] = useState(false)
   const [importCode, setImportCode] = useState("")

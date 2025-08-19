@@ -20,6 +20,8 @@ import clsx from "clsx"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import { Select } from "../ui/select"
 import { PrizeSelector } from "./prize-selector"
+import { useVirtualizer } from "@tanstack/react-virtual"
+import { useRef } from "react"
 
 export function RouletteSettings() {
   const {
@@ -109,20 +111,52 @@ export function RouletteSettings() {
 }
 
 function PrizeList() {
+  "use no memo"
   const wheel = useRouletteActiveWheel()
   const { deletePrize } = useRouletteActions()
+
+  const parentRef = useRef<HTMLDivElement>(null)
+  const prizes = wheel.prizes
+  const count = prizes.length
+
+  const rowVirtualizer = useVirtualizer({
+    count,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 48,
+    overscan: 8,
+  })
+
   return (
-    <div className="overflow-y-auto h-[calc(100vh-392px)] border-y-1">
-      <ul>
-        {wheel.prizes.toReversed().map((prize, i) => {
-          const originalIndex = wheel.prizes.indexOf(prize)
+    <div
+      ref={parentRef}
+      className="relative overflow-y-auto h-[calc(100vh-392px)] border-y-1"
+    >
+      <ul
+        style={{
+          height: rowVirtualizer.getTotalSize(),
+          position: "relative",
+        }}
+      >
+        {rowVirtualizer.getVirtualItems().map((vi) => {
+          const displayIndex = vi.index
+          const originalIndex = count - 1 - displayIndex
+          const prize = prizes[originalIndex]
 
           return (
-            <li key={prize.label + "-" + i}>
+            <li
+              key={prize.id}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                transform: `translateY(${vi.start}px)`,
+              }}
+            >
               <div
                 className={clsx(
                   "relative z-0 p-2 text-sm sm:text-lg flex gap-2 items-center justify-between",
-                  i % 2 === 0 && "bg-card"
+                  displayIndex % 2 === 0 && "bg-card"
                 )}
               >
                 <Tooltip>

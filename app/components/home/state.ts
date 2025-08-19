@@ -19,6 +19,7 @@ interface RouletteActions {
     deleteWheel: (index?: number) => void
     addPrize: (prize: RoulettePrize) => void
     addMultiplePrizes: (prizes: RoulettePrize[]) => void
+    setTextPrizes: (prizes: string[]) => void
     deletePrize: (index: number) => void
     clearPrizes: VoidFunction
     shufflePrizes: VoidFunction
@@ -75,6 +76,22 @@ const useRouletteStore = create<RouletteState & RouletteActions>()(
             set((state) => {
               state.wheels[state.activeWheel].prizes.push(...prizes)
             }),
+          setTextPrizes: (prizes) =>
+            set((state) => {
+              // Clear existing text prizes
+              state.wheels[state.activeWheel].prizes = state.wheels[
+                state.activeWheel
+              ].prizes.filter((p) => p.kind !== "text")
+
+              // Add new text prizes
+              prizes.forEach((prize) => {
+                state.wheels[state.activeWheel].prizes.push({
+                  id: crypto.randomUUID(),
+                  kind: "text",
+                  label: prize,
+                })
+              })
+            }),
           deletePrize: (index) =>
             set((state) => {
               state.wheels[state.activeWheel].prizes.splice(index, 1)
@@ -129,7 +146,7 @@ const useRouletteStore = create<RouletteState & RouletteActions>()(
         },
       }),
       {
-        version: 0,
+        version: 1,
         name: "roulette-prizes",
         //storage: createJSONStorage(() => storage),
         partialize: (state) => {
@@ -139,6 +156,16 @@ const useRouletteStore = create<RouletteState & RouletteActions>()(
         migrate: (persisted: any, version) => {
           switch (version) {
             case 0:
+              return {
+                ...persisted,
+                wheels: persisted.wheels.map((wheel: any) => ({
+                  ...wheel,
+                  prizes: wheel.prizes.map((prize: any) => ({
+                    ...prize,
+                    id: crypto.randomUUID(),
+                  })),
+                })),
+              }
             default:
               return persisted
           }
