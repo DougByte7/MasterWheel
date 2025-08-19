@@ -20,7 +20,7 @@ interface RouletteActions {
     addPrize: (prize: RoulettePrize) => void
     addMultiplePrizes: (prizes: RoulettePrize[]) => void
     setTextPrizes: (prizes: string[]) => void
-    deletePrize: (index: number) => void
+    deletePrize: (indexOrLabel: number | string) => void
     clearPrizes: VoidFunction
     shufflePrizes: VoidFunction
     sortPrizes: VoidFunction
@@ -70,11 +70,16 @@ const useRouletteStore = create<RouletteState & RouletteActions>()(
             }),
           addPrize: (prize) =>
             set((state) => {
-              state.wheels[state.activeWheel].prizes.push(prize)
+              state.wheels[state.activeWheel].prizes.push({
+                ...prize,
+                id: crypto.randomUUID(),
+              })
             }),
           addMultiplePrizes: (prizes) =>
             set((state) => {
-              state.wheels[state.activeWheel].prizes.push(...prizes)
+              state.wheels[state.activeWheel].prizes.push(
+                ...prizes.map((p) => ({ ...p, id: crypto.randomUUID() }))
+              )
             }),
           setTextPrizes: (prizes) =>
             set((state) => {
@@ -92,8 +97,15 @@ const useRouletteStore = create<RouletteState & RouletteActions>()(
                 })
               })
             }),
-          deletePrize: (index) =>
+          deletePrize: (indexOrLabel) =>
             set((state) => {
+              const index =
+                typeof indexOrLabel === "number"
+                  ? indexOrLabel
+                  : state.wheels[state.activeWheel].prizes.findIndex(
+                      (p) => p.label === indexOrLabel
+                    )
+
               state.wheels[state.activeWheel].prizes.splice(index, 1)
             }),
           clearPrizes: () =>

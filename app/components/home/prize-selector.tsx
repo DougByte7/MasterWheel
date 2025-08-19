@@ -47,7 +47,7 @@ export function PrizeSelector() {
 
 function PrizeOptions() {
   const [search, setSearch] = useState("")
-  const { addPrize, addMultiplePrizes } = useRouletteActions()
+  const { addPrize, addMultiplePrizes, deletePrize } = useRouletteActions()
   const wheel = useRouletteActiveWheel()
   const labelCounts = useMemo(() => {
     const map = new Map<string, number>()
@@ -171,6 +171,7 @@ function PrizeOptions() {
                             set={item}
                             count={labelCounts.get(item.label)}
                             onSelect={() => addPrize(item)}
+                            onDelete={() => deletePrize(item.label)}
                           />
                         ))}
                       </div>
@@ -215,7 +216,7 @@ function CardTab() {
   const [filters, setFilters] = useState<Partial<CardFilters>>(initialFilters)
   const [debouncedFilters] = useDebouncedValue(filters, 250)
   const { data, isLoading } = useGetCards(debouncedFilters)
-  const { addPrize, addMultiplePrizes } = useRouletteActions()
+  const { addPrize, addMultiplePrizes, deletePrize } = useRouletteActions()
   const wheel = useRouletteActiveWheel()
 
   const labelCounts = useMemo(() => {
@@ -306,6 +307,7 @@ function CardTab() {
                         set={item}
                         count={labelCounts.get(item.label)}
                         onSelect={() => addPrize(item)}
+                        onDelete={() => deletePrize(item.label)}
                       />
                     ))}
                   </div>
@@ -508,8 +510,9 @@ interface SetItemProps {
   set: RoulettePrize
   count?: number
   onSelect: VoidFunction
+  onDelete: VoidFunction
 }
-function SetItem({ isCard, set, count, onSelect }: SetItemProps) {
+function SetItem({ isCard, set, count, onSelect, onDelete }: SetItemProps) {
   return (
     <Button
       variant="outline"
@@ -520,7 +523,7 @@ function SetItem({ isCard, set, count, onSelect }: SetItemProps) {
         e.stopPropagation()
         if (!count) return
 
-        // todo - remove from wheel
+        onDelete()
       }}
     >
       {set.kind === "image" && (
